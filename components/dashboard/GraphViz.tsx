@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ForceGraphMethods } from "react-force-graph-2d";
 
 /**
  * Dynamic import with `ssr: false` is mandatory — react-force-graph-2d pulls
@@ -100,7 +99,6 @@ function buildPalette(nodes: GraphNode[]): Map<string, string> {
  */
 export function GraphViz({ data, onNodeSelect, selectedId, height = 520 }: GraphVizProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const fgRef = useRef<ForceGraphMethods | undefined>(undefined);
   const [width, setWidth] = useState(800);
 
   // The canvas needs an explicit pixel width. Observe the container and feed
@@ -134,16 +132,6 @@ export function GraphViz({ data, onNodeSelect, selectedId, height = 520 }: Graph
     return Array.from(palette.entries());
   }, [palette]);
 
-  // Re-fit the graph when data changes so a module filter actually re-centers.
-  useEffect(() => {
-    if (!fgRef.current) return;
-    if (graphData.nodes.length === 0) return;
-    const id = window.setTimeout(() => {
-      fgRef.current?.zoomToFit(400, 40);
-    }, 250);
-    return () => window.clearTimeout(id);
-  }, [graphData]);
-
   return (
     <div
       ref={containerRef}
@@ -156,7 +144,6 @@ export function GraphViz({ data, onNodeSelect, selectedId, height = 520 }: Graph
         <EmptyCanvas />
       ) : (
         <ForceGraph2D
-          ref={fgRef as React.MutableRefObject<ForceGraphMethods | undefined>}
           graphData={graphData}
           width={width}
           height={height}
